@@ -1,489 +1,410 @@
 <!DOCTYPE html>
 <html lang="zh-CN" class="scroll-smooth">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>GWC Engine - GalGame Web Chat</title>
-    
-    <!-- Tailwind CSS (通过 CDN 实时编译) -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    
-    <!-- AOS 滚动动画库 CSS -->
-    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
-    
-    <!-- Prism.js 代码高亮 CSS (使用深色精美主题) -->
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
-
-    <!-- 自定义配置与样式 -->
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        primary: '#5ab4ed',
-                        secondary: '#1a5c9a',
-                        accent: '#ba3f42',
-                        dark: '#1e293b'
-                    },
-                    fontFamily: {
-                        sans: ['"Microsoft YaHei"', 'system-ui', '-apple-system', 'sans-serif'],
-                        code: ['"Fira Code"', '"JetBrains Mono"', 'monospace']
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        /* 动态渐变背景动画 */
-        .bg-animated-gradient {
-            background: linear-gradient(-45deg, #7dbcf6, #d8f0fe, #e0c3fc, #8dc3f0);
-            background-size: 400% 400%;
-            animation: gradientBG 15s ease infinite;
-        }
-        @keyframes gradientBG {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-        }
-
-        /* 漂浮光斑动画 */
-        .floating-particles {
-            position: absolute; width: 100%; height: 100%; top: 0; left: 0; overflow: hidden; pointer-events: none;
-        }
-        .particle {
-            position: absolute; display: block; border-radius: 50%; background: rgba(255, 255, 255, 0.5);
-            animation: floatup 20s infinite linear; bottom: -100px;
-        }
-        @keyframes floatup {
-            0% { transform: translateY(0) scale(1); opacity: 0; }
-            10% { opacity: 1; }
-            90% { opacity: 1; }
-            100% { transform: translateY(-100vh) scale(2); opacity: 0; }
-        }
-
-        /* 亚克力毛玻璃风格 */
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.8);
-            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.1);
-        }
-        
-        .glass-panel-dark {
-            background: rgba(30, 41, 59, 0.8);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.1);
-            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3);
-        }
-
-        /* 自定义滚动条 */
-        ::-webkit-scrollbar { width: 8px; height: 8px; }
-        ::-webkit-scrollbar-track { background: #f1f5f9; }
-        ::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 4px; }
-        ::-webkit-scrollbar-thumb:hover { background: #64748b; }
-
-        /* API 文档表格样式 */
-        .api-table { width: 100%; border-collapse: collapse; margin: 1.5rem 0; font-size: 0.95rem; }
-        .api-table th { background-color: #f8fafc; padding: 12px; text-align: left; border-bottom: 2px solid #cbd5e1; color: #334155; font-weight: 700; }
-        .api-table td { padding: 12px; border-bottom: 1px solid #e2e8f0; vertical-align: top; }
-        .api-table td code { background: #f1f5f9; padding: 2px 6px; border-radius: 4px; color: #db2777; font-family: monospace; font-size: 0.85em; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GWC — GalGame Web Chat | AI 视觉小说引擎</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet">
+<script>tailwind.config={theme:{extend:{colors:{primary:'#5ab4ed',secondary:'#1a5c9a',accent:'#ba3f42',dark:'#1e293b'},fontFamily:{sans:['"Microsoft YaHei"','system-ui','-apple-system','sans-serif']}}}}</script>
+<style>
+  .bg-animated-gradient{background:linear-gradient(-45deg,#7dbcf6,#d8f0fe,#e0c3fc,#8dc3f0);background-size:400% 400%;animation:gradientBG 15s ease infinite}
+  @keyframes gradientBG{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
+  .particles-container{position:absolute;width:100%;height:100%;top:0;left:0;overflow:hidden;pointer-events:none}
+  .particle{position:absolute;display:block;border-radius:50%;background:rgba(255,255,255,.5);animation:floatup 20s infinite linear;bottom:-100px}
+  @keyframes floatup{0%{transform:translateY(0) scale(1);opacity:0}10%{opacity:1}90%{opacity:1}100%{transform:translateY(-100vh) scale(2);opacity:0}}
+  .glass{background:rgba(255,255,255,.65);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.8);box-shadow:0 8px 32px 0 rgba(31,38,135,.1)}
+  .glass-tab{background:rgba(255,255,255,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.6);transition:all .3s}
+  .glass-tab:hover{background:rgba(255,255,255,.8);box-shadow:0 4px 16px rgba(31,38,135,.1)}
+  .glass-tab.active{background:#fff;border-color:#5ab4ed;box-shadow:0 4px 20px rgba(90,180,237,.25);color:#1a5c9a}
+  .glass-tab.active.pro{border-color:#6366f1;box-shadow:0 4px 20px rgba(99,102,241,.25);color:#4338ca}
+  .glass-tab.active.srv{border-color:#a855f7;box-shadow:0 4px 20px rgba(168,85,247,.25);color:#7e22ce}
+  ::-webkit-scrollbar{width:8px;height:8px}::-webkit-scrollbar-track{background:#f1f5f9}::-webkit-scrollbar-thumb{background:#94a3b8;border-radius:4px}
+  .stack-badge{display:inline-block;padding:3px 11px;border-radius:6px;font-size:.72rem;font-weight:700;background:rgba(90,180,237,.1);color:#1a5c9a;border:1px solid rgba(90,180,237,.15);margin-right:6px;margin-bottom:4px}
+  .v-panel{display:none}.v-panel.active{display:block;animation:tabIn .45s ease}
+  @keyframes tabIn{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  .compare-table{width:100%;border-collapse:collapse;font-size:.88rem;min-width:600px}
+  .compare-table th{background:#f8fafc;padding:13px 16px;text-align:left;border-bottom:2px solid #cbd5e1;color:#334155;font-weight:800}
+  .compare-table td{padding:11px 16px;border-bottom:1px solid #e2e8f0;color:#475569}
+  .compare-table tr:nth-child(even) td{background:#f8fafc}
+  .c-yes{color:#16a34a;font-weight:700}.c-no{color:#94a3b8}.c-some{color:#d97706;font-weight:600}
+  .repo-card{display:flex;align-items:center;gap:14px;padding:16px 20px;border-radius:14px;background:rgba(255,255,255,.5);border:1px solid rgba(0,0,0,.06);text-decoration:none;transition:all .3s}
+  .repo-card:hover{background:#fff;box-shadow:0 8px 24px rgba(0,0,0,.08);transform:translateY(-2px)}
+  .repo-card .gh-icon{color:#24292f;flex-shrink:0}
+  .repo-card h5{font-weight:800;font-size:.9rem;color:#1e293b}
+  .repo-card span{font-size:.76rem;color:#64748b}
+  .api-table{width:100%;border-collapse:collapse;margin:1.5rem 0;font-size:.92rem}
+  .api-table th{background-color:#f8fafc;padding:12px;text-align:left;border-bottom:2px solid #cbd5e1;color:#334155;font-weight:700}
+  .api-table td{padding:12px;border-bottom:1px solid #e2e8f0;vertical-align:top}
+  .api-table td code{background:#f1f5f9;padding:2px 6px;border-radius:4px;color:#db2777;font-family:monospace;font-size:.85em}
+  .doc-panel{display:none}.doc-panel.active{display:block;animation:tabIn .45s ease}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-800 antialiased overflow-x-hidden">
+<svg style="display:none" id="gh-svg"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0 0 24 12c0-6.63-5.37-12-12-12z"/></svg>
 
-    <!-- 导航栏 -->
-    <nav class="fixed w-full z-50 transition-all duration-300 glass-panel" id="navbar">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between items-center h-16">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="sparkles" class="text-primary w-6 h-6"></i>
-                    <span class="font-black text-xl tracking-wider text-secondary">GWC Engine</span>
-                </div>
-                <div class="hidden md:flex space-x-8">
-                    <a href="#hero" class="text-slate-600 hover:text-primary font-bold transition-colors">首 页</a>
-                    <a href="#about" class="text-slate-600 hover:text-primary font-bold transition-colors">引擎介绍</a>
-                    <a href="#features" class="text-slate-600 hover:text-primary font-bold transition-colors">核心功能</a>
-                    <a href="#docs" class="text-slate-600 hover:text-primary font-bold transition-colors">插件开发文档</a>
-                </div>
-                <div class="md:hidden flex items-center">
-                    <i data-lucide="menu" class="text-slate-600 w-6 h-6"></i>
-                </div>
-            </div>
+<nav class="fixed w-full z-50 glass py-2" id="navbar">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex justify-between items-center h-16">
+      <div class="flex items-center gap-2"><i data-lucide="sparkles" class="text-primary w-6 h-6"></i><span class="font-black text-xl tracking-wider text-secondary">GWC Engine</span></div>
+      <div class="hidden md:flex space-x-6 text-sm">
+        <a href="#hero" class="text-slate-600 hover:text-primary font-bold transition-colors">首页</a>
+        <a href="#versions" class="text-slate-600 hover:text-primary font-bold transition-colors">版本</a>
+        <a href="#compare" class="text-slate-600 hover:text-primary font-bold transition-colors">对比</a>
+        <a href="#docs" class="text-slate-600 hover:text-primary font-bold transition-colors">插件文档</a>
+        <a href="#author" class="text-slate-600 hover:text-primary font-bold transition-colors">作者</a>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<section id="hero" class="relative w-full min-h-screen flex items-center justify-center bg-animated-gradient overflow-hidden">
+  <div class="particles-container" id="particles"></div>
+  <div class="relative z-10 text-center px-4 max-w-5xl mx-auto mt-16" data-aos="zoom-in" data-aos-duration="1000">
+    <div class="inline-block mb-4 px-4 py-1.5 rounded-full bg-white/30 backdrop-blur-md border border-white/50 text-secondary font-bold text-sm shadow-sm">三版本同步维护 · 完全免费开源</div>
+    <h1 class="text-5xl md:text-7xl font-black text-white drop-shadow-lg tracking-tight mb-6 leading-tight">GalGame Web Chat<br><span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 drop-shadow-none">AI 视觉小说引擎</span></h1>
+    <p class="text-xl md:text-2xl text-white/90 font-medium mb-10 drop-shadow-md max-w-3xl mx-auto leading-relaxed">从纯前端到 Docker 多用户部署 — 三套方案，覆盖全部使用场景。融合 Live2D、AI 大语言模型、GPT-SoVITS 语音合成的次世代引擎。</p>
+    <div class="flex flex-col sm:flex-row justify-center gap-4">
+      <a href="#versions" class="px-8 py-4 bg-white text-primary rounded-full font-bold text-lg shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2"><i data-lucide="layers" class="w-5 h-5"></i> 选择版本</a>
+      <a href="https://github.com/QiuSui1145" target="_blank" class="px-8 py-4 bg-black/20 text-white border border-white/30 backdrop-blur-sm rounded-full font-bold text-lg hover:bg-black/30 hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2"><svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor"><use href="#gh-svg"/></svg> GitHub</a>
+    </div>
+  </div>
+  <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce"><i data-lucide="chevron-down" class="text-white w-10 h-10 opacity-70"></i></div>
+</section>
+
+<section id="versions" class="py-24 bg-white relative">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-10" data-aos="fade-up">
+      <h2 class="text-3xl md:text-4xl font-black text-secondary mb-4">三个版本，各取所需</h2>
+      <div class="w-24 h-1 bg-primary mx-auto rounded-full mb-6"></div>
+      <p class="text-slate-500 text-lg max-w-2xl mx-auto">从双击即用的纯前端版到 Docker 一行命令部署的服务器版，覆盖 AI 角色扮演的全部使用场景。</p>
+    </div>
+    <div class="flex flex-wrap justify-center gap-3 mb-14" data-aos="fade-up" data-aos-delay="100" id="tab-bar">
+      <button class="glass-tab active px-6 py-3 rounded-xl font-bold text-sm cursor-pointer" onclick="switchVer('web',this)">GWC<span class="block text-xs font-normal opacity-60">纯前端版 v3.50</span></button>
+      <button class="glass-tab pro px-6 py-3 rounded-xl font-bold text-sm cursor-pointer" onclick="switchVer('pro',this)">GWC-Pro<span class="block text-xs font-normal opacity-60">本地全栈增强版</span></button>
+      <button class="glass-tab srv px-6 py-3 rounded-xl font-bold text-sm cursor-pointer" onclick="switchVer('server',this)">GWC-Server<span class="block text-xs font-normal opacity-60">多用户服务器版 v3.5</span></button>
+    </div>
+
+    <div class="v-panel active" id="v-web">
+      <div class="glass p-8 md:p-12 rounded-3xl mb-10" data-aos="fade-up">
+        <span class="inline-block mb-4 px-4 py-1.5 rounded-full bg-blue-50 text-primary font-bold text-xs border border-blue-100">零后端 · 纯浏览器运行</span>
+        <h3 class="text-2xl md:text-3xl font-black text-secondary mb-4">GWC — 纯前端版</h3>
+        <p class="text-slate-600 leading-relaxed mb-6">浏览器原生的视觉小说风格 AI 聊天应用。无需任何后端服务，只需一个 OpenAI 兼容 API 端点，即可在浏览器中运行完整视觉小说体验。Live2D 角色生动呼吸，BGM 缓缓流淌，AI 以角色口吻对话，GPT-SoVITS 语音实时播放 — 这一切，仅需一个浏览器。</p>
+        <div class="flex flex-wrap gap-2 mb-6"><span class="stack-badge">React 18</span><span class="stack-badge">Vite 5</span><span class="stack-badge">Tailwind CSS 4</span><span class="stack-badge">IndexedDB</span><span class="stack-badge">Live2D Cubism 4</span><span class="stack-badge">GPT-SoVITS</span><span class="stack-badge">MediaPipe</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F3AE;</div><h4 class="font-bold text-dark mb-1 text-sm">完整视觉小说体验</h4><p class="text-xs text-slate-500">标题画面、存档系统、BGM 播放器、沉浸模式</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F916;</div><h4 class="font-bold text-dark mb-1 text-sm">AI 驱动自由剧情</h4><p class="text-xs text-slate-500">100 存档位 + 快存 + 自动存档 + ZIP 备份</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F399;</div><h4 class="font-bold text-dark mb-1 text-sm">GPT-SoVITS 语音合成</h4><p class="text-xs text-slate-500">中/日/英/韩四语言，并发流式预加载</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F3AD;</div><h4 class="font-bold text-dark mb-1 text-sm">Live2D + 面部追踪</h4><p class="text-xs text-slate-500">Cubism 实时渲染 + 摄像头面部驱动</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F4E6;</div><h4 class="font-bold text-dark mb-1 text-sm">丰富模组生态</h4><p class="text-xs text-slate-500">联网搜索、立绘、剧情IDE、视频背景、镜像</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F4F1;</div><h4 class="font-bold text-dark mb-1 text-sm">移动端适配</h4><p class="text-xs text-slate-500">专属移动UI + 虚拟键盘适配 + APK编译</p></div>
         </div>
-    </nav>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10" data-aos="fade-up">
+        <div class="glass p-6 rounded-2xl"><h4 class="font-bold text-dark mb-3 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-primary"></i>适用场景</h4><ul class="space-y-2 text-sm text-slate-600"><li class="flex items-start gap-2"><span class="text-primary font-bold shrink-0">&#x2022;</span><strong class="text-primary">个人使用</strong>&nbsp;— 浏览器即用，数据存 IndexedDB</li><li class="flex items-start gap-2"><span class="text-primary font-bold shrink-0">&#x2022;</span><strong class="text-primary">快速体验</strong>&nbsp;— 填 API Key 即可对话，部署零秒</li></ul></div>
+        <a href="https://github.com/QiuSui1145/GWC" target="_blank" class="repo-card"><svg class="w-8 h-8 gh-icon flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><use href="#gh-svg"/></svg><div class="flex-1 min-w-0"><h5>QiuSui1145/GWC</h5><span class="truncate">github.com/QiuSui1145/GWC</span></div><i data-lucide="external-link" class="w-4 h-4 text-slate-400 flex-shrink-0"></i></a>
+      </div>
+    </div>
 
-    <!-- Hero 区域 -->
-    <section id="hero" class="relative w-full h-screen flex items-center justify-center bg-animated-gradient overflow-hidden">
-        <!-- 粒子特效容器 -->
-        <div class="floating-particles" id="particles"></div>
-
-        <div class="relative z-10 text-center px-4 max-w-5xl mx-auto mt-16" data-aos="zoom-in" data-aos-duration="1000">
-            <div class="inline-block mb-4 px-4 py-1.5 rounded-full bg-white/30 backdrop-blur-md border border-white/50 text-secondary font-bold text-sm shadow-sm">
-                🎉 v3.14.159 Release - 原生级插件沙盒已就绪
-            </div>
-            <h1 class="text-5xl md:text-7xl font-black text-white drop-shadow-lg tracking-tight mb-6 leading-tight">
-                GalGame Web Chat <br>
-                <span class="text-transparent bg-clip-text bg-gradient-to-r from-blue-600 to-indigo-600 drop-shadow-none">沉浸式视觉小说引擎</span>
-            </h1>
-            <p class="text-xl md:text-2xl text-white/90 font-medium mb-10 drop-shadow-md max-w-3xl mx-auto leading-relaxed">
-                纯前端驱动、深度集成 LLM (大语言模型)、Live2D 与 TTS 的下一代交互式陪伴框架。构筑属于你的二次元私有宇宙。
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <a href="#about" class="px-8 py-4 bg-white text-primary rounded-full font-bold text-lg shadow-xl hover:shadow-2xl hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2">
-                    <i data-lucide="compass" class="w-5 h-5"></i> 探索特性
-                </a>
-                <a href="#docs" class="px-8 py-4 bg-black/20 text-white border border-white/30 backdrop-blur-sm rounded-full font-bold text-lg hover:bg-black/30 hover:-translate-y-1 transition-all duration-300 flex items-center justify-center gap-2">
-                    <i data-lucide="code" class="w-5 h-5"></i> 开发者文档
-                </a>
-            </div>
+    <div class="v-panel" id="v-pro">
+      <div class="glass p-8 md:p-12 rounded-3xl mb-10" data-aos="fade-up">
+        <span class="inline-block mb-4 px-4 py-1.5 rounded-full bg-indigo-50 text-indigo-600 font-bold text-xs border border-indigo-100">全栈引擎 · Electron 桌宠 · 本地 ASR</span>
+        <h3 class="text-2xl md:text-3xl font-black text-secondary mb-4">GWC-Pro — 本地全栈增强版</h3>
+        <p class="text-slate-600 leading-relaxed mb-6">次世代 AI 角色扮演全栈引擎。融合 Live2D 桌面宠物 + 剧情对话 + RAG 技能知识库 + OpenCode Agent 工作模式 + 本地 ASR 语音识别 + TTS 语音合成。FastAPI 后端 + Electron 桌宠 + React 前端，三位一体打造终极二次元 AI 伴侣平台。</p>
+        <div class="flex flex-wrap gap-2 mb-6"><span class="stack-badge">Python 3.11+</span><span class="stack-badge">FastAPI</span><span class="stack-badge">Electron 28</span><span class="stack-badge">React 19</span><span class="stack-badge">PIXI.js 6</span><span class="stack-badge">faster-whisper</span><span class="stack-badge">Cubism SDK 4</span><span class="stack-badge">BM25+Vector RAG</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F3AD;</div><h4 class="font-bold text-dark mb-1 text-sm">Live2D 桌面宠物</h4><p class="text-xs text-slate-500">PIXI.js + Cubism 4.x 高性能渲染，拖拽/缩放/互动</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F4AC;</div><h4 class="font-bold text-dark mb-1 text-sm">剧情对话引擎</h4><p class="text-xs text-slate-500">视觉小说界面 + 打字机 + 长期记忆压缩</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F9E0;</div><h4 class="font-bold text-dark mb-1 text-sm">RAG 技能知识库</h4><p class="text-xs text-slate-500">BM25 + 向量语义 + RRF 融合 + ReRank</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F4BB;</div><h4 class="font-bold text-dark mb-1 text-sm">OpenCode Agent</h4><p class="text-xs text-slate-500">一键切换角色扮演 / 编程助手双模式</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F3A4;</div><h4 class="font-bold text-dark mb-1 text-sm">TTS + 本地 ASR</h4><p class="text-xs text-slate-500">流式切句，faster-whisper 本地识别，VAD录音</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F310;</div><h4 class="font-bold text-dark mb-1 text-sm">同声传译 + 本地LLM</h4><p class="text-xs text-slate-500">VOICE/TEXT 双语分离，llama.cpp 一键安装</p></div>
         </div>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10" data-aos="fade-up">
+        <div class="glass p-6 rounded-2xl"><h4 class="font-bold text-dark mb-3 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-indigo-500"></i>适用场景</h4><ul class="space-y-2 text-sm text-slate-600"><li class="flex items-start gap-2"><span class="text-indigo-500 font-bold shrink-0">&#x2022;</span><strong class="text-indigo-600">深度角色扮演</strong>&nbsp;— 桌宠+剧情+技能库，最完整体验</li><li class="flex items-start gap-2"><span class="text-indigo-500 font-bold shrink-0">&#x2022;</span><strong class="text-indigo-600">编程助手</strong>&nbsp;— OpenCode Agent 变身程序员</li><li class="flex items-start gap-2"><span class="text-indigo-500 font-bold shrink-0">&#x2022;</span><strong class="text-indigo-600">隐私优先</strong>&nbsp;— ASR 本地运行，可选 llama.cpp 本地模型</li></ul></div>
+        <a href="https://github.com/QiuSui1145/GWC-Pro" target="_blank" class="repo-card"><svg class="w-8 h-8 gh-icon flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><use href="#gh-svg"/></svg><div class="flex-1 min-w-0"><h5>QiuSui1145/GWC-Pro</h5><span class="truncate">github.com/QiuSui1145/GWC-Pro</span></div><i data-lucide="external-link" class="w-4 h-4 text-slate-400 flex-shrink-0"></i></a>
+      </div>
+    </div>
 
-        <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2 animate-bounce">
-            <i data-lucide="chevron-down" class="text-white w-10 h-10 opacity-70"></i>
+    <div class="v-panel" id="v-server">
+      <div class="glass p-8 md:p-12 rounded-3xl mb-10" data-aos="fade-up">
+        <span class="inline-block mb-4 px-4 py-1.5 rounded-full bg-purple-50 text-purple-600 font-bold text-xs border border-purple-100">多用户 · Docker 一键部署 · 模板系统</span>
+        <h3 class="text-2xl md:text-3xl font-black text-secondary mb-4">GWC-Server — 多用户服务器版</h3>
+        <p class="text-slate-600 leading-relaxed mb-6">服务端架构的 AI 聊天平台，提供视觉小说风格 Web 界面。支持多用户管理、预设模板系统、知识库技能引擎，通过 Docker 一键部署。一次部署，多人共享。服务端统一管理 API 配置和模型资源，前端浏览器零配置即可使用。</p>
+        <div class="flex flex-wrap gap-2 mb-6"><span class="stack-badge">FastAPI</span><span class="stack-badge">React 18</span><span class="stack-badge">Docker</span><span class="stack-badge">jieba+BM25</span><span class="stack-badge">Live2D</span><span class="stack-badge">GPT-SoVITS</span><span class="stack-badge">GPL-3.0</span></div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F465;</div><h4 class="font-bold text-dark mb-1 text-sm">多用户系统</h4><p class="text-xs text-slate-500">PBKDF2-SHA256 加密、数据隔离、IP 注册控制</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F4E6;</div><h4 class="font-bold text-dark mb-1 text-sm">模板系统</h4><p class="text-xs text-slate-500">创建/编辑/应用数据模板，一键复制用户配置</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F9E0;</div><h4 class="font-bold text-dark mb-1 text-sm">技能引擎 + 审核</h4><p class="text-xs text-slate-500">BM25 RAG + ZIP 导入 + 全局审核跨设备同步</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F433;</div><h4 class="font-bold text-dark mb-1 text-sm">Docker 原生</h4><p class="text-xs text-slate-500">docker compose up -d 一行部署，热更新无须重建</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F4E1;</div><h4 class="font-bold text-dark mb-1 text-sm">LLM Bridge 代理</h4><p class="text-xs text-slate-500">多供应商轮询、配额管理、日志追踪</p></div>
+          <div class="bg-slate-50 p-5 rounded-xl border border-slate-100"><div class="text-2xl mb-2">&#x1F510;</div><h4 class="font-bold text-dark mb-1 text-sm">安全与管理</h4><p class="text-xs text-slate-500">强制重置密码、删除账户、频率限制</p></div>
         </div>
-    </section>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-10" data-aos="fade-up">
+        <div class="glass p-6 rounded-2xl"><h4 class="font-bold text-dark mb-3 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4 text-purple-500"></i>适用场景</h4><ul class="space-y-2 text-sm text-slate-600"><li class="flex items-start gap-2"><span class="text-purple-500 font-bold shrink-0">&#x2022;</span><strong class="text-purple-600">家庭服务器</strong>&nbsp;— NAS/小主机，全家人独立账号</li><li class="flex items-start gap-2"><span class="text-purple-500 font-bold shrink-0">&#x2022;</span><strong class="text-purple-600">VPS 部署</strong>&nbsp;— 云服务器运行，随时随地访问</li><li class="flex items-start gap-2"><span class="text-purple-500 font-bold shrink-0">&#x2022;</span><strong class="text-purple-600">公开服务</strong>&nbsp;— 模板+审核+配额，适合对外提供</li></ul></div>
+        <a href="https://github.com/QiuSui1145/GWC-Server" target="_blank" class="repo-card"><svg class="w-8 h-8 gh-icon flex-shrink-0" viewBox="0 0 24 24" fill="currentColor"><use href="#gh-svg"/></svg><div class="flex-1 min-w-0"><h5>QiuSui1145/GWC-Server</h5><span class="truncate">github.com/QiuSui1145/GWC-Server</span></div><i data-lucide="external-link" class="w-4 h-4 text-slate-400 flex-shrink-0"></i></a>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- 项目介绍 -->
-    <section id="about" class="py-24 bg-white relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl md:text-4xl font-black text-secondary mb-4">什么是 GWC Engine？</h2>
-                <div class="w-24 h-1 bg-primary mx-auto rounded-full"></div>
-            </div>
-            
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-16 items-center">
-                <div data-aos="fade-right" class="space-y-6 text-lg text-slate-600 leading-relaxed">
-                    <p>
-                        <strong class="text-primary text-xl">GalGame Web Chat (GWC)</strong> 并非仅仅是一个调用 API 的聊天框，而是一个致力于还原正统 <strong>视觉小说 (Visual Novel)</strong> 体验的重型前端引擎。
-                    </p>
-                    <p>
-                        通过 React 核心与底层 IndexedDB 的深度结合，GWC 实现了完全脱离后端的纯本地化运行。从存档(SAVE/LOAD)系统、快存快读，到背景音乐(BGM)、动态视频背景、Live2D 面部捕捉交互，一切都在您的浏览器中以极高的帧率和精美的 UI 呈现。
-                    </p>
-                    <p>
-                        它将冷冰冰的 AI 大语言模型，包装成了屏幕前鲜活的、有记忆、有情绪、会主动搭话的“赛博生命”。
-                    </p>
-                </div>
-                <div data-aos="fade-left" class="relative">
-                    <div class="absolute inset-0 bg-gradient-to-tr from-blue-200 to-indigo-200 rounded-3xl transform rotate-3 scale-105 -z-10"></div>
-                    <div class="glass-panel p-8 rounded-3xl">
-                        <div class="flex items-center gap-4 mb-6">
-                            <div class="w-12 h-12 bg-primary/20 rounded-xl flex items-center justify-center text-primary">
-                                <i data-lucide="shield-check" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-xl text-dark">绝对隐私与本地化</h3>
-                                <p class="text-sm text-slate-500">数据 100% 留存在本地浏览器</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-4 mb-6">
-                            <div class="w-12 h-12 bg-indigo-500/20 rounded-xl flex items-center justify-center text-indigo-600">
-                                <i data-lucide="cpu" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-xl text-dark">高性能媒体调度</h3>
-                                <p class="text-sm text-slate-500">基于 WebGL 的 Live2D 渲染与并发音频流</p>
-                            </div>
-                        </div>
-                        <div class="flex items-center gap-4">
-                            <div class="w-12 h-12 bg-pink-500/20 rounded-xl flex items-center justify-center text-pink-600">
-                                <i data-lucide="puzzle" class="w-6 h-6"></i>
-                            </div>
-                            <div>
-                                <h3 class="font-bold text-xl text-dark">原生热拔插插件系统</h3>
-                                <p class="text-sm text-slate-500">动态注入，无限扩展引擎边界</p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
+<section id="compare" class="py-24 bg-slate-50">
+  <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="text-center mb-12" data-aos="fade-up"><h2 class="text-3xl md:text-4xl font-black text-secondary mb-4">版本功能对比</h2><div class="w-24 h-1 bg-primary mx-auto rounded-full"></div></div>
+    <div class="glass rounded-3xl overflow-hidden" data-aos="fade-up">
+      <div class="overflow-x-auto">
+        <table class="compare-table"><thead><tr><th>特性</th><th class="text-center">GWC 纯前端版</th><th class="text-center">GWC-Pro 增强版</th><th class="text-center">GWC-Server 服务器版</th></tr></thead><tbody>
+          <tr><td>后端需求</td><td class="text-center c-yes">无需后端</td><td class="text-center c-some">Python FastAPI</td><td class="text-center c-some">Python FastAPI</td></tr>
+          <tr><td>Live2D 桌面宠物</td><td class="text-center c-no">—</td><td class="text-center c-yes">Electron 桌宠</td><td class="text-center c-no">—</td></tr>
+          <tr><td>语音识别 (ASR)</td><td class="text-center c-no">—</td><td class="text-center c-yes">faster-whisper</td><td class="text-center c-no">—</td></tr>
+          <tr><td>技能知识库 RAG</td><td class="text-center c-no">—</td><td class="text-center c-yes">BM25 + 向量</td><td class="text-center c-yes">BM25</td></tr>
+          <tr><td>OpenCode 工作模式</td><td class="text-center c-no">—</td><td class="text-center c-yes">&#x2713;</td><td class="text-center c-no">—</td></tr>
+          <tr><td>Llama.cpp 本地大模型</td><td class="text-center c-no">—</td><td class="text-center c-yes">一键安装</td><td class="text-center c-no">—</td></tr>
+          <tr><td>多用户系统</td><td class="text-center c-no">单用户</td><td class="text-center c-some">文件隔离</td><td class="text-center c-yes">多用户 + 模板</td></tr>
+          <tr><td>Docker 部署</td><td class="text-center c-no">—</td><td class="text-center c-no">—</td><td class="text-center c-yes">Compose 一行</td></tr>
+          <tr><td>LLM Bridge 代理</td><td class="text-center c-no">—</td><td class="text-center c-yes">&#x2713;</td><td class="text-center c-yes">多供应商轮询</td></tr>
+          <tr><td>全局技能审核</td><td class="text-center c-no">—</td><td class="text-center c-no">—</td><td class="text-center c-yes">&#x2713;</td></tr>
+          <tr><td>QQ Bot 集成</td><td class="text-center c-no">—</td><td class="text-center c-yes">&#x2713;</td><td class="text-center c-no">—</td></tr>
+          <tr><td>安装复杂度</td><td class="text-center c-yes">双击即用</td><td class="text-center c-some">一键 BAT</td><td class="text-center c-some">Docker 一行</td></tr>
+        </tbody></table>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="docs" class="py-24 bg-white relative">
+  <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMCwgMCwgMCwgMC4wNSkiLz48L3N2Zz4=')]"></div>
+  <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="text-center mb-16" data-aos="fade-up"><h2 class="text-3xl md:text-4xl font-black text-secondary mb-4">插件模组 (Mod) 编写指南</h2><div class="w-24 h-1 bg-primary mx-auto rounded-full mb-6"></div><p class="text-slate-500 text-lg">利用 JavaScript 解锁引擎的无限潜能</p></div>
+    <div class="flex justify-center gap-3 mb-12" data-aos="fade-up" id="doc-tab-bar">
+      <button class="glass-tab active px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer" onclick="switchDoc('web',this)">GWC 纯前端版</button>
+      <button class="glass-tab pro px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer" onclick="switchDoc('pro',this)">GWC-Pro</button>
+      <button class="glass-tab srv px-5 py-2.5 rounded-xl font-bold text-sm cursor-pointer" onclick="switchDoc('server',this)">GWC-Server</button>
+    </div>
+
+    <div class="doc-panel active" id="doc-web">
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden" data-aos="fade-up">
+        <div class="p-8 md:p-12">
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6">1. 插件运行机制</h3>
+          <p class="text-slate-600 mb-6 leading-relaxed">GWC Engine 的插件是一段标准的 <code>.js</code> 文本。用户在"系统设置 → 插件模组"中导入文件后，系统会将其储存在 IndexedDB 的 <code>app_mods</code> 表中。当应用启动时，系统会将启用的插件代码拼接成闭包 <code>(function(){ ... })();</code> 动态注入到 HTML 的 <code>&lt;head&gt;</code> 中执行。<strong>这意味着插件直接运行在主 DOM 环境下，可以完全操作页面元素。</strong></p>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">2. $GWC 全局核心 API</h3>
+          <p class="text-slate-600 mb-4 leading-relaxed">主程序在挂载完成时，将核心操作接口暴露在 <code>window.$GWC</code> 对象上。</p>
+          <div class="overflow-x-auto mb-8"><table class="api-table"><thead><tr><th width="30%">方法/属性</th><th>参数 &amp; 返回值</th><th>描述</th></tr></thead><tbody>
+            <tr><td><code>$GWC.version</code></td><td><code>String</code></td><td>获取当前引擎主版本号。</td></tr>
+            <tr><td><code>$GWC.getSettings()</code></td><td><code>() => Object</code></td><td>获取全量设置对象。</td></tr>
+            <tr><td><code>$GWC.updateSettings()</code></td><td><code>(newSettings: Object) => void</code></td><td>局部更新设置，浅合并。</td></tr>
+            <tr><td><code>$GWC.getSessions()</code></td><td><code>() => Array</code></td><td>获取所有聊天会话及其消息。</td></tr>
+            <tr><td><code>$GWC.getActiveSessionId()</code></td><td><code>() => String</code></td><td>获取当前活跃会话 ID。</td></tr>
+            <tr><td><code>$GWC.showToast()</code></td><td><code>(msg, type, duration)</code></td><td>调用系统 Toast 气泡提示。</td></tr>
+            <tr><td><code>$GWC.triggerSendMessage()</code></td><td><code>(text, hidden) => void</code></td><td><strong>核心：</strong>发送消息。hidden 为 true 时静默注入。</td></tr>
+          </tbody></table></div>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">3. 全局事件总线</h3>
+          <ul class="space-y-4 mb-8 text-slate-600">
+            <li class="bg-slate-50 p-4 rounded-lg border border-slate-200"><strong class="text-indigo-600">trigger-reminder</strong><br>备忘录时间到达时广播。<code>e.detail</code> 包含备忘文本。</li>
+            <li class="bg-slate-50 p-4 rounded-lg border border-slate-200"><strong class="text-indigo-600">trigger-proactive-chat</strong><br>主动搭话定时器触发时广播。</li>
+            <li class="bg-slate-50 p-4 rounded-lg border border-slate-200"><strong class="text-indigo-600">plugin-send-msg</strong><br>插件可 dispatch 此事件来发送消息。</li>
+          </ul>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">4. 数据库操作规范</h3>
+          <p class="text-slate-600 mb-4 leading-relaxed">核心数据存储于 IndexedDB <code>Live2D_Local_Storage</code>。大型资源请勿使用 localStorage（5MB 限制）。</p>
+          <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6"><p class="text-yellow-800 text-sm font-bold flex items-center"><i data-lucide="alert-triangle" class="w-4 h-4 mr-2"></i>兼容性警告</p><p class="text-yellow-700 text-sm mt-1">插件内部调用 <code>indexedDB.open</code> 时请勿指定版本号，直接使用 <code>indexedDB.open('Live2D_Local_Storage')</code> 即可自动适配。</p></div>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">5. 插件示例：Hello World</h3>
+          <div class="rounded-xl overflow-hidden shadow-lg"><pre><code class="language-javascript">(function(){
+  if(window.__MyPluginLoaded) return;
+  window.__MyPluginLoaded = true;
+  try {
+    const GWC = window.$GWC;
+    GWC.showToast("插件加载成功！","success",3000);
+    const btn = document.createElement('button');
+    btn.innerHTML = "戳我";
+    btn.style.cssText = "position:fixed;top:20px;right:20px;z-index:99999;padding:10px;background:#ba3f42;color:white;border-radius:8px;cursor:pointer";
+    btn.onclick = () => GWC.triggerSendMessage("你好！", false);
+    document.body.appendChild(btn);
+  } catch(e) { console.error(e) }
+})();</code></pre></div>
         </div>
-    </section>
+      </div>
+    </div>
 
-    <!-- 核心功能 -->
-    <section id="features" class="py-24 bg-slate-50">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl md:text-4xl font-black text-secondary mb-4">卓越的沉浸式功能</h2>
-                <div class="w-24 h-1 bg-primary mx-auto rounded-full mb-6"></div>
-                <p class="text-slate-500 text-lg">专为打破次元壁而生的引擎架构</p>
-            </div>
+    <div class="doc-panel" id="doc-pro">
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden" data-aos="fade-up">
+        <div class="p-8 md:p-12">
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-indigo-500 pl-4 mb-6">1. 插件运行机制</h3>
+          <p class="text-slate-600 mb-6 leading-relaxed">GWC-Pro 插件既支持独立 <code>.js</code> 文件（放入 <code>mods/</code> 目录），也支持通过设置界面导入。系统会在应用启动时将启用插件拼接为 IIFE 闭包注入页面。<strong>插件运行在完整 DOM 环境下，可通过 <code>GWC_API</code> 和 <code>window.$GWC</code> 双接口与引擎交互。</strong></p>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-indigo-500 pl-4 mb-6 mt-12">2. window.$GWC — 前端核心 API (v4.1)</h3>
+          <p class="text-slate-600 mb-4 leading-relaxed">与纯前端版完全兼容的 API，额外扩展：</p>
+          <div class="overflow-x-auto mb-8"><table class="api-table"><thead><tr><th width="30%">方法</th><th>参数</th><th>描述</th></tr></thead><tbody>
+            <tr><td><code>$GWC.version</code></td><td><code>String</code></td><td>引擎版本号</td></tr>
+            <tr><td><code>$GWC.getSettings()</code></td><td><code>() => Object</code></td><td>获取全量设置</td></tr>
+            <tr><td><code>$GWC.updateSettings()</code></td><td><code>(changes) => void</code></td><td>局部更新设置，自动持久化</td></tr>
+            <tr><td><code>$GWC.showToast()</code></td><td><code>(msg, type, duration)</code></td><td>显示 Toast</td></tr>
+            <tr><td><code>$GWC.triggerSendMessage()</code></td><td><code>(text, hidden)</code></td><td>发送消息 / 静默注入指令</td></tr>
+            <tr><td><code>$GWC.registerTitleButton()</code></td><td><code>(id, label, onClick)</code></td><td>在标题界面注册按钮</td></tr>
+            <tr><td><code>$GWC.setPluginUI()</code></td><td><code>(uiName)</code></td><td>切换到插件自定义界面</td></tr>
+            <tr><td><code>$GWC.updatePluginDialog()</code></td><td><code>(data)</code></td><td>更新对话框（speaker, text, sprite）</td></tr>
+            <tr><td><code>$GWC.on() / $GWC.off()</code></td><td><code>(event, cb)</code></td><td>事件监听/移除</td></tr>
+          </tbody></table></div>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-indigo-500 pl-4 mb-6 mt-12">3. GWC_API — 数据持久化 API</h3>
+          <p class="text-slate-600 mb-4 leading-relaxed">GWC-Pro 通过 <code>GWC_API</code>（即 <code>window.__GWC_API</code>）暴露后端数据操作能力。数据持久化在文件系统而非 IndexedDB。</p>
+          <div class="overflow-x-auto mb-8"><table class="api-table"><thead><tr><th width="30%">方法</th><th>参数</th><th>描述</th></tr></thead><tbody>
+            <tr><td><code>GWC_API.getActiveMirrorId()</code></td><td><code>() => String</code></td><td>获取当前用户ID（如 user_Admin）</td></tr>
+            <tr><td><code>GWC_API.loadCoreData(key)</code></td><td><code>(key) => Promise</code></td><td>读取核心数据（设置/会话/存档）</td></tr>
+            <tr><td><code>GWC_API.saveCoreData(key, data)</code></td><td><code>(key, data) => Promise</code></td><td>写入核心数据</td></tr>
+          </tbody></table></div>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-indigo-500 pl-4 mb-6 mt-12">4. 自定义事件</h3>
+          <ul class="space-y-3 mb-8 text-slate-600">
+            <li class="bg-slate-50 p-4 rounded-lg border border-slate-200"><strong class="text-indigo-600">trigger-reminder</strong> — 备忘录触发</li>
+            <li class="bg-slate-50 p-4 rounded-lg border border-slate-200"><strong class="text-indigo-600">trigger-proactive-chat</strong> — 主动搭话触发</li>
+            <li class="bg-slate-50 p-4 rounded-lg border border-slate-200"><strong class="text-indigo-600">plugin-send-msg</strong> — 插件可派发此事件发送消息</li>
+            <li class="bg-slate-50 p-4 rounded-lg border border-slate-200"><strong class="text-indigo-600">gwc-force-stop-plugin</strong> — 强制停止所有插件</li>
+          </ul>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-indigo-500 pl-4 mb-6 mt-12">5. 插件开发模板</h3>
+          <div class="rounded-xl overflow-hidden shadow-lg"><pre><code class="language-javascript">// mods/my-plugin.js
+(function(){
+  if(window.__MyProPluginLoaded) return;
+  window.__MyProPluginLoaded = true;
 
-            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-                <!-- 特性卡片 -->
-                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border border-slate-100 group" data-aos="fade-up" data-aos-delay="100">
-                    <div class="w-14 h-14 bg-blue-50 rounded-2xl flex items-center justify-center text-blue-500 mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="message-square" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark mb-3">大模型无缝驱动</h3>
-                    <p class="text-slate-500 leading-relaxed">支持 OpenAI 格式接口。内置流式打字机效果、同声传译机制，以及防遗忘的长文本记忆压缩归档算法。</p>
-                </div>
+  const GWC = window.$GWC;
+  const API = window.__GWC_API || window.GWC_API;
+  const uid = API ? API.getActiveMirrorId() : 'user_Admin';
 
-                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border border-slate-100 group" data-aos="fade-up" data-aos-delay="200">
-                    <div class="w-14 h-14 bg-pink-50 rounded-2xl flex items-center justify-center text-pink-500 mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="smile" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark mb-3">Live2D 灵魂注入</h3>
-                    <p class="text-slate-500 leading-relaxed">支持 V3/V4 模型导入，点击互动换表情。更内置基于 Mediapipe 的摄像头实时面部追踪 (Face Tracking)。</p>
-                </div>
+  // 注册标题按钮
+  GWC.registerTitleButton('my-plugin-btn', '我的插件', () => {
+    GWC.showToast('插件已激活', 'success', 2000);
+  });
 
-                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border border-slate-100 group" data-aos="fade-up" data-aos-delay="300">
-                    <div class="w-14 h-14 bg-emerald-50 rounded-2xl flex items-center justify-center text-emerald-500 mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="music" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark mb-3">视听全面接管</h3>
-                    <p class="text-slate-500 leading-relaxed">全方位的 BGM 控制中心，全局 TTS (如 GPT-SoVITS) 极速并发推理预加载，彻底消除语音延迟。</p>
-                </div>
-
-                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border border-slate-100 group" data-aos="fade-up" data-aos-delay="400">
-                    <div class="w-14 h-14 bg-amber-50 rounded-2xl flex items-center justify-center text-amber-500 mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="archive" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark mb-3">正统 GalGame 架构</h3>
-                    <p class="text-slate-500 leading-relaxed">具备 100 个存档位、快捷读存 (QS/QL)、后台定时自动保存 (Auto Save) 与历史文本回溯 (Log)。</p>
-                </div>
-
-                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border border-slate-100 group" data-aos="fade-up" data-aos-delay="500">
-                    <div class="w-14 h-14 bg-purple-50 rounded-2xl flex items-center justify-center text-purple-500 mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="calendar-clock" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark mb-3">主动搭话与日程管理</h3>
-                    <p class="text-slate-500 leading-relaxed">AI 会在空闲时主动开启话题；大模型可通过隐藏 JSON 标签 <code class="text-xs text-pink-500 bg-pink-50 px-1 rounded">&lt;ADD_MEMO&gt;</code> 为玩家自动设定闹钟与日程。</p>
-                </div>
-
-                <div class="bg-white p-8 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 hover:-translate-y-2 border border-slate-100 group" data-aos="fade-up" data-aos-delay="600">
-                    <div class="w-14 h-14 bg-indigo-50 rounded-2xl flex items-center justify-center text-indigo-500 mb-6 group-hover:scale-110 transition-transform">
-                        <i data-lucide="blocks" class="w-7 h-7"></i>
-                    </div>
-                    <h3 class="text-xl font-bold text-dark mb-3">原生沙盒插件系统</h3>
-                    <p class="text-slate-500 leading-relaxed">提供底层数据接口，支持上传 JavaScript 脚本动态重写 UI 或增加新玩法（如系统多开镜像、视频动态壁纸）。</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <!-- 插件开发文档 -->
-    <section id="docs" class="py-24 bg-white relative">
-        <div class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGNpcmNsZSBjeD0iMSIgY3k9IjEiIHI9IjEiIGZpbGw9InJnYmEoMCwgMCwgMCwgMC4wNSkiLz48L3N2Zz4=')]"></div>
-        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-            
-            <div class="text-center mb-16" data-aos="fade-up">
-                <h2 class="text-3xl md:text-4xl font-black text-secondary mb-4">插件模组 (Mod) 编写指南</h2>
-                <div class="w-24 h-1 bg-primary mx-auto rounded-full mb-6"></div>
-                <p class="text-slate-500 text-lg">利用 JavaScript 解锁引擎的无限潜能</p>
-            </div>
-
-            <!-- Doc Content -->
-            <div class="bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden" data-aos="fade-up">
-                
-                <!-- 侧边栏与内容区包裹 -->
-                <div class="p-8 md:p-12">
-                    
-                    <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6">1. 插件运行机制</h3>
-                    <p class="text-slate-600 mb-6 leading-relaxed">
-                        GWC Engine 的插件是一段标准的 <code>.js</code> 文本。用户在“系统设置 -> 插件模组”中导入文件后，系统会将其储存在 IndexedDB 的 <code>app_mods</code> 表中。<br>
-                        当应用启动时，系统会将启用的插件代码拼接成闭包 <code>(function(){ ... })();</code> 动态注入到 HTML 的 <code>&lt;head&gt;</code> 中执行。<strong>这意味着插件直接运行在主 DOM 环境下，可以完全操作页面元素。</strong>
-                    </p>
-
-                    <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">2. $GWC 全局核心 API</h3>
-                    <p class="text-slate-600 mb-4 leading-relaxed">
-                        自版本 v3.14 起，主程序在挂载完成时，会将核心操作接口暴露在 <code>window.$GWC</code> 对象上。插件开发者可直接调用。
-                    </p>
-                    <div class="overflow-x-auto mb-8">
-                        <table class="api-table">
-                            <thead>
-                                <tr>
-                                    <th width="30%">方法 / 属性</th>
-                                    <th>参数 & 返回值</th>
-                                    <th>描述</th>
-                                </tr>
-                            </thead>
-                            <tbody>
-                                <tr>
-                                    <td><code>$GWC.version</code></td>
-                                    <td><code>String</code></td>
-                                    <td>获取当前引擎的主版本号（如 "3.14.159"）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>$GWC.getSettings()</code></td>
-                                    <td><code>() => Object</code></td>
-                                    <td>获取当前引擎的全量设置对象（包含名字、背景图ID、音量等所有配置）。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>$GWC.updateSettings()</code></td>
-                                    <td><code>(newSettings: Object) => void</code></td>
-                                    <td>局部更新设置。传入的对象将与当前设置浅合并 (Shallow Merge)。<br><em>例: <code>$GWC.updateSettings({ mainTitleText: "新名字" })</code></em></td>
-                                </tr>
-                                <tr>
-                                    <td><code>$GWC.getSessions()</code></td>
-                                    <td><code>() => Array</code></td>
-                                    <td>获取所有的聊天剧情会话列表及其内部消息。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>$GWC.getActiveSessionId()</code></td>
-                                    <td><code>() => String</code></td>
-                                    <td>获取当前正在进行对话的剧情 Session ID。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>$GWC.showToast()</code></td>
-                                    <td><code>(msg: String, type: 'info'|'success'|'error', duration: Number)</code></td>
-                                    <td>调用系统原生的漂亮 Toast 气泡提示。</td>
-                                </tr>
-                                <tr>
-                                    <td><code>$GWC.triggerSendMessage()</code></td>
-                                    <td><code>(text: String, hidden: Boolean) => void</code></td>
-                                    <td><strong>核心：</strong>控制 AI 发送消息。传入文本作为用户输入。若 <code>hidden</code> 为 true，该句文本将静默发送给大模型处理，不显示在前端对话框中（常用于暗中注入系统指令）。</td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">3. 全局事件总线 (Event Bus)</h3>
-                    <p class="text-slate-600 mb-4 leading-relaxed">
-                        除了主动调用 <code>$GWC</code> 方法，您还可以通过原生 <code>window.addEventListener</code> 监听或触发引擎的内置事件。
-                    </p>
-                    <ul class="space-y-4 mb-8 text-slate-600">
-                        <li class="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                            <strong class="text-indigo-600">trigger-reminder</strong><br>
-                            当玩家设定的“备忘录时间”到达时，系统会广播此事件，<code>e.detail</code> 包含备忘文本。引擎内部也会截获此事件并让 AI 触发提示语音。
-                        </li>
-                        <li class="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                            <strong class="text-indigo-600">trigger-proactive-chat</strong><br>
-                            当“主动搭话”定时器触发时广播。引擎内部截获后，会隐式命令 AI 开始找话题。插件可监听此事件配合做 UI 动效。
-                        </li>
-                        <li class="bg-slate-50 p-4 rounded-lg border border-slate-200">
-                            <strong class="text-indigo-600">plugin-send-msg</strong><br>
-                            插件可主动 <code>dispatchEvent</code> 派发此事件来发送消息，效果同 <code>$GWC.triggerSendMessage</code>。
-                        </li>
-                    </ul>
-
-                    <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">4. 数据库操作规范</h3>
-                    <p class="text-slate-600 mb-4 leading-relaxed">
-                        GWC 的所有核心数据和大型媒体均存储于浏览器的 <strong>IndexedDB</strong> 数据库 <code>Live2D_Local_Storage</code> 中。<br>
-                        当您编写处理大型资源（如视频、模型包）的 Mod 时，<strong>请不要使用 localStorage</strong>（容量限制仅 5MB）。
-                    </p>
-                    <div class="bg-yellow-50 border-l-4 border-yellow-400 p-4 mb-6">
-                        <p class="text-yellow-800 text-sm font-bold flex items-center">
-                            <i data-lucide="alert-triangle" class="w-4 h-4 mr-2"></i> 兼容性警告
-                        </p>
-                        <p class="text-yellow-700 text-sm mt-1">
-                            为兼容最新版的 GWC (核心版本 10+)，当插件内部自行开启 `indexedDB.open` 时，<strong>请不要指定具体版本号</strong>，直接使用 <code>indexedDB.open('Live2D_Local_Storage')</code> 即可自动适配当前内核，否则会抛出 VersionError。
-                        </p>
-                    </div>
-
-                    <h3 class="text-2xl font-bold text-dark border-l-4 border-primary pl-4 mb-6 mt-12">5. 插件实战示例：自动打字机 Mod</h3>
-                    <p class="text-slate-600 mb-4 leading-relaxed">
-                        以下是一个简单的插件模板。它的作用是在加载时弹窗，并给页面右上角强行注入一个按钮，点击后利用 API 控制 AI 发送“你好”。
-                    </p>
-                    
-                    <div class="rounded-xl overflow-hidden shadow-lg">
-<pre class="line-numbers"><code class="language-javascript">/**
- * 插件名称：Hello World 示例插件
- */
-(function() {
-    // 1. 防抖：防止插件在 React 热重载时重复执行
-    if (window.__MyHelloWorldPluginLoaded) return;
-    window.__MyHelloWorldPluginLoaded = true;
-
-    try {
-        // 2. 等待引擎核心就绪
-        const getGWC = () => { 
-            if (!window.$GWC) throw new Error("GWC API 未就绪"); 
-            return window.$GWC; 
-        };
-
-        // 3. 弹窗提示加载成功
-        getGWC().showToast("Hello World 插件已成功加载！", "success", 3000);
-
-        // 4. 注入自定义 DOM (如悬浮按钮)
-        const btn = document.createElement('button');
-        btn.innerHTML = "戳我打招呼";
-        btn.style.cssText = "position:fixed; top:20px; right:20px; z-index:99999; padding:10px; background:#ba3f42; color:white; border-radius:8px;";
-        
-        btn.onclick = () => {
-            // 利用 API 让 AI 发送一条隐式指令，强行让其自我介绍
-            const hiddenPrompt = "【系统指令】请用非常激动的语气向玩家打个招呼，说一句‘你好呀’。";
-            getGWC().triggerSendMessage(hiddenPrompt, true);
-        };
-        
-        document.body.appendChild(btn);
-
-    } catch (err) {
-        console.error("插件初始化失败:", err);
+  // 拦截 Fetch 注入数据
+  const origFetch = window.fetch;
+  window.fetch = async function(...args){
+    const url = typeof args[0] === 'string' ? args[0] : args[0]?.url || '';
+    if(url.includes('/v1/chat/completions')){
+      const opts = args[1] || {};
+      if(opts.body && typeof opts.body === 'string'){
+        const body = JSON.parse(opts.body);
+        const lastUser = [...body.messages].reverse().find(m=>m.role==='user');
+        if(lastUser) lastUser.content = `[插件注入] ${lastUser.content}`;
+        opts.body = JSON.stringify(body); args[1] = opts;
+      }
     }
-})();</code></pre>
-                    </div>
-
-                </div>
-            </div>
+    return origFetch.apply(this, args);
+  };
+})();</code></pre></div>
         </div>
-    </section>
+      </div>
+    </div>
 
-    <!-- Footer -->
-    <footer class="bg-dark py-12 text-center text-slate-400">
-        <div class="max-w-7xl mx-auto px-4">
-            <div class="flex items-center justify-center gap-2 mb-6">
-                <i data-lucide="sparkles" class="text-primary w-5 h-5"></i>
-                <span class="font-black text-xl tracking-wider text-white">GWC Engine</span>
-            </div>
-            <p class="mb-4 font-medium">Powered by React, Tailwind CSS & HTML5 IndexedDB.</p>
-            <p class="text-sm opacity-60">"打破次元壁的视觉小说体验"</p>
+    <div class="doc-panel" id="doc-server">
+      <div class="bg-white border border-slate-200 rounded-2xl shadow-xl overflow-hidden" data-aos="fade-up">
+        <div class="p-8 md:p-12">
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-purple-500 pl-4 mb-6">1. 插件运行机制</h3>
+          <p class="text-slate-600 mb-6 leading-relaxed">GWC-Server 的插件系统由两部分组成：<strong>前端 JS 插件</strong>（与 GWC-Pro 完全兼容）和 <strong>后端 Python Bot 插件</strong>（用于 QQ Bot 集成）。前端插件通过 <code>mods/</code> 目录或管理后台上传，数据通过 <code>window.__GWC_API</code> 持久化到服务端文件系统。</p>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-purple-500 pl-4 mb-6 mt-12">2. 前端 API — $GWC + __GWC_API</h3>
+          <p class="text-slate-600 mb-4 leading-relaxed">GWC-Server 的 <code>window.$GWC</code> 接口与 Pro 版完全兼容。此外增强的 <code>window.__GWC_API</code> 提供完整的服务端 CRUD 支持：</p>
+          <div class="overflow-x-auto mb-8"><table class="api-table"><thead><tr><th width="30%">方法</th><th>描述</th></tr></thead><tbody>
+            <tr><td><code>__GWC_API.getActiveUserId()</code></td><td>获取当前登录用户 ID</td></tr>
+            <tr><td><code>__GWC_API.getCore(key)</code></td><td>读取核心数据（设置/会话/存档）</td></tr>
+            <tr><td><code>__GWC_API.setCore(key, data)</code></td><td>写入核心数据</td></tr>
+            <tr><td><code>__GWC_API.listPluginJson(name)</code></td><td>列出插件所有数据条目</td></tr>
+            <tr><td><code>__GWC_API.getPluginJson(name, key)</code></td><td>读取单条插件数据</td></tr>
+            <tr><td><code>__GWC_API.setPluginJson(name, key, data)</code></td><td>写入/更新插件数据</td></tr>
+            <tr><td><code>__GWC_API.deletePluginJson(name, key)</code></td><td>删除插件数据</td></tr>
+            <tr><td><code>__GWC_API.uploadPluginBlob(name, key, blob, fname)</code></td><td>上传二进制文件</td></tr>
+            <tr><td><code>__GWC_API.getPluginBlobUrl(name, key)</code></td><td>获取二进制文件下载 URL</td></tr>
+            <tr><td><code>__GWC_API.getCoreForUser(userId, key)</code></td><td>读取其他用户数据（需 Admin）</td></tr>
+          </tbody></table></div>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-purple-500 pl-4 mb-6 mt-12">3. 后端 Python Bot 插件</h3>
+          <p class="text-slate-600 mb-4 leading-relaxed">GWC-Server 特有的后端插件系统，用于扩展 QQ Bot 功能。将 <code>.py</code> 文件放入 <code>bot_plugins/</code> 目录即可自动加载。</p>
+          <div class="rounded-xl overflow-hidden shadow-lg mb-8"><pre><code class="language-python">from bot_plugins import BotPlugin, command, on_message
+
+class MyPlugin(BotPlugin):
+    name = "示例插件"
+    description = "一个演示插件"
+    version = "1.0.0"
+
+    @command("weather", aliases=["天气"], description="查询天气")
+    async def weather(self, ctx):
+        location = ctx.args.strip() or "北京"
+        await ctx.reply(f"正在查询 {location} 的天气...")
+
+    @on_message(priority=50)
+    async def handle_message(self, ctx):
+        if "你好" in ctx.message:
+            await ctx.reply("你好呀！")</code></pre></div>
+          <h3 class="text-2xl font-bold text-dark border-l-4 border-purple-500 pl-4 mb-6 mt-12">4. 前端插件模板</h3>
+          <div class="rounded-xl overflow-hidden shadow-lg"><pre><code class="language-javascript">// mods/my-server-plugin.js
+(function(){
+  if(window.__MyServerPluginLoaded) return;
+  window.__MyServerPluginLoaded = true;
+
+  const API = window.__GWC_API;
+  const GWC = window.$GWC;
+  const uid = API.getActiveUserId();
+
+  API.getPluginJson('my-plugin', 'config').then(cfg => {
+    console.log('插件配置:', cfg);
+  });
+
+  GWC.showToast('服务端插件已就绪', 'success', 2000);
+
+  GWC.registerTitleButton('my-server-btn', '我的插件', () => {
+    API.setPluginJson('my-plugin', 'last_used', {
+      time: new Date().toISOString(), user: uid
+    });
+  });
+})();</code></pre></div>
         </div>
-    </footer>
+      </div>
+    </div>
+  </div>
+</section>
 
-    <!-- 初始化脚本 -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
-    
-    <script>
-        // 初始化 Lucide 图标
-        lucide.createIcons();
+<section id="author" class="py-24 bg-slate-50">
+  <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
+    <div data-aos="fade-up"><h2 class="text-3xl md:text-4xl font-black text-secondary mb-4">作者 &amp; 社区</h2><div class="w-24 h-1 bg-primary mx-auto rounded-full mb-10"></div></div>
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-6" data-aos="fade-up" data-aos-delay="100">
+      <a href="https://github.com/QiuSui1145" target="_blank" class="glass rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 text-center no-underline group">
+        <svg class="w-10 h-10 mx-auto mb-3" viewBox="0 0 24 24" fill="currentColor" style="color:#1e293b"><use href="#gh-svg"/></svg>
+        <div class="font-black text-lg text-dark group-hover:text-primary transition-colors">GitHub</div>
+        <div class="text-sm text-slate-500 mt-1">@QiuSui1145</div>
+      </a>
+      <a href="https://space.bilibili.com/1764510273" target="_blank" class="glass rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 text-center no-underline group">
+        <svg class="w-10 h-10 mx-auto mb-3" viewBox="0 0 24 24" fill="#fb7199"><path d="M17.813 4.653h.854c1.51.054 2.769.578 3.773 1.574 1.004.995 1.524 2.249 1.56 3.76v7.36c-.036 1.51-.556 2.769-1.56 3.773s-2.262 1.524-3.773 1.56H5.333c-1.51-.036-2.769-.556-3.773-1.56S.036 18.858 0 17.347v-7.36c.036-1.511.556-2.765 1.56-3.76 1.004-.996 2.262-1.52 3.773-1.574h.774l-1.174-1.12a1.234 1.234 0 0 1-.373-.906c0-.356.124-.658.373-.907l.027-.027c.267-.249.573-.373.92-.373.347 0 .653.124.92.373L9.653 4.44c.071.071.134.142.187.213h4.267a.836.836 0 0 1 .16-.213l2.853-2.747c.267-.249.573-.373.92-.373.347 0 .662.151.929.4.267.249.391.551.391.907 0 .355-.124.657-.373.906zM5.333 7.24c-.746.018-1.373.276-1.88.773-.506.498-.769 1.13-.786 1.894v7.52c.017.764.28 1.395.786 1.893.507.498 1.134.756 1.88.773h13.334c.746-.017 1.373-.275 1.88-.773.506-.498.769-1.129.786-1.893v-7.52c-.017-.765-.28-1.396-.786-1.894-.507-.497-1.134-.755-1.88-.773zM8 11.107c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c0-.373.129-.689.386-.947.258-.257.574-.386.947-.386zm8 0c.373 0 .684.124.933.373.25.249.383.569.4.96v1.173c-.017.391-.15.711-.4.96-.249.25-.56.374-.933.374s-.684-.125-.933-.374c-.25-.249-.383-.569-.4-.96V12.44c.017-.391.15-.711.4-.96.249-.249.56-.373.933-.373z"/></svg>
+        <div class="font-black text-lg text-dark group-hover:text-pink-500 transition-colors">Bilibili</div>
+        <div class="text-sm text-slate-500 mt-1">@QiuSui1145</div>
+      </a>
+      <div class="glass rounded-2xl p-6 hover:shadow-xl hover:-translate-y-1 transition-all duration-300 text-center group">
+        <i data-lucide="message-circle" class="w-10 h-10 text-emerald-500 mx-auto mb-3"></i>
+        <div class="font-black text-lg text-dark">QQ 群</div>
+        <div class="text-sm text-slate-500 mt-1">1083739889</div>
+      </div>
+    </div>
+  </div>
+</section>
 
-        // 初始化 AOS 动画
-        AOS.init({
-            once: true,
-            offset: 100,
-            duration: 800,
-            easing: 'ease-out-cubic',
-        });
+<footer class="bg-dark py-12 text-center text-slate-400">
+  <div class="max-w-7xl mx-auto px-4">
+    <div class="flex items-center justify-center gap-2 mb-6"><i data-lucide="sparkles" class="text-primary w-5 h-5"></i><span class="font-black text-xl tracking-wider text-white">GWC Engine</span></div>
+    <p class="mb-3 font-medium">本项目完全免费，谨防上当受骗</p>
+    <div class="flex justify-center gap-6 text-sm mb-4">
+      <a href="https://github.com/QiuSui1145/GWC" target="_blank" class="hover:text-white transition-colors">GWC</a>
+      <a href="https://github.com/QiuSui1145/GWC-Pro" target="_blank" class="hover:text-white transition-colors">GWC-Pro</a>
+      <a href="https://github.com/QiuSui1145/GWC-Server" target="_blank" class="hover:text-white transition-colors">GWC-Server</a>
+    </div>
+    <p class="text-sm opacity-50">Made with ♥ by QiuSui1145</p>
+  </div>
+</footer>
 
-        // 背景粒子生成逻辑
-        const particlesContainer = document.getElementById('particles');
-        const particleCount = 20;
-        
-        for(let i = 0; i < particleCount; i++) {
-            const particle = document.createElement('div');
-            particle.classList.add('particle');
-            
-            // 随机大小、位置、延迟和透明度
-            const size = Math.random() * 8 + 4; // 4px - 12px
-            const left = Math.random() * 100; // 0 - 100%
-            const delay = Math.random() * 20; // 0 - 20s
-            const duration = Math.random() * 10 + 15; // 15 - 25s
-            
-            particle.style.width = `${size}px`;
-            particle.style.height = `${size}px`;
-            particle.style.left = `${left}%`;
-            particle.style.animationDuration = `${duration}s`;
-            particle.style.animationDelay = `${delay}s`;
-            
-            particlesContainer.appendChild(particle);
-        }
-
-        // 导航栏滚动模糊效果
-        window.addEventListener('scroll', () => {
-            const nav = document.getElementById('navbar');
-            if (window.scrollY > 50) {
-                nav.classList.add('shadow-lg');
-                nav.classList.remove('py-2');
-            } else {
-                nav.classList.remove('shadow-lg');
-                nav.classList.add('py-2');
-            }
-        });
-    </script>
+<script src="https://unpkg.com/lucide@latest"></script>
+<script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+<script>lucide.createIcons();Prism.highlightAll();AOS.init({once:true,offset:80,duration:800,easing:'ease-out-cubic'});
+for(let i=0;i<20;i++){const p=document.createElement('div');p.classList.add('particle');const s=Math.random()*8+4;p.style.width=s+'px';p.style.height=s+'px';p.style.left=Math.random()*100+'%';p.style.animationDuration=(Math.random()*10+15)+'s';p.style.animationDelay=Math.random()*20+'s';document.getElementById('particles').appendChild(p)}
+window.addEventListener('scroll',()=>{document.getElementById('navbar').classList.toggle('shadow-lg',window.scrollY>50)});
+function switchVer(v,btn){document.querySelectorAll('#tab-bar .glass-tab').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.v-panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById('v-'+v).classList.add('active');AOS.refresh()}
+function switchDoc(v,btn){document.querySelectorAll('#doc-tab-bar .glass-tab').forEach(b=>b.classList.remove('active'));document.querySelectorAll('.doc-panel').forEach(p=>p.classList.remove('active'));btn.classList.add('active');document.getElementById('doc-'+v).classList.add('active');AOS.refresh();setTimeout(()=>Prism.highlightAll(),100)}</script>
 </body>
 </html>
